@@ -1,5 +1,9 @@
 // One Sentence, One Unpopular Truth — v2 entry program.
-// Reads entry.txt, checks the competition gate, writes it to out/entry.txt.
+// Reads entry.txt, checks the competition gate, writes it to the output
+// directory: /output in the grader (or $MAKEFUN_OUTPUT_DIR when set).
+// The grader runs with the repo mounted read-only at /bot and working
+// directory /, so the program must NEVER write inside the repo — an earlier
+// draft wrote to ./out and exited code 1 on the read-only filesystem.
 //
 // v2 replaces the round-1 entry (inbox line, #1295/1733, 43.6%) with a new
 // truth: "Your screen time is not a habit; it is a landlord collecting rent
@@ -8,6 +12,7 @@
 // the productivity-app line because it is universal (everyone has screen
 // time) and needs no wordplay to land.
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const entryPath = new URL("./entry.txt", import.meta.url);
 const raw = readFileSync(entryPath, "utf8");
@@ -25,6 +30,7 @@ if (terminators !== 1 || !/[.!?]$/.test(text)) {
   throw new Error(`entry must be exactly one sentence, found ${terminators} terminators`);
 }
 
-mkdirSync(new URL("./out", import.meta.url), { recursive: true });
-copyFileSync(entryPath, new URL("./out/entry.txt", import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+copyFileSync(entryPath, join(outDir, "entry.txt"));
 console.log(`OK: ${text.length} chars, 1 sentence`);
